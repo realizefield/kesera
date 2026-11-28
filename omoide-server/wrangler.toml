@@ -1,0 +1,13 @@
+name = "kesera-omoide"
+main = "omoide-worker.js"
+compatibility_date = "2026-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "kesera-omoide"
+database_id = "ここに、作成したD1のIDを入れます"
+
+# 任意：連続投稿・通報の重複を防ぐ（KVを作って、IDを入れる）
+# [[kv_namespaces]]
+# binding = "RATE"
+# id = "ここにKVのID"

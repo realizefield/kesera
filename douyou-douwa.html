@@ -40,8 +40,8 @@ a { color: var(--accent); }
 .btn { min-height: 48px; padding: 6px 16px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--surface); font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; color: var(--fg); }
 .btn.pri { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-.tabs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 6px 0; }
-.tabs button { min-height: 52px; border-radius: 10px; border: 2px solid var(--line); background: var(--surface); font-weight: 800; }
+.tabs { display: grid; grid-template-columns: repeat(4,1fr); gap: 6px; position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 6px 0; }
+.tabs button { min-height: 56px; border-radius: 10px; border: 2px solid var(--line); background: var(--surface); font-weight: 800; font-size: .92rem; line-height: 1.3; padding: 4px 2px; }
 .tabs button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 section[hidden] { display: none; }
 details.unit { background: var(--surface); border: 1.5px solid var(--line); border-radius: 12px; }
@@ -64,6 +64,13 @@ label { font-weight: 700; }
 .memo .t { font-weight: 800; }
 .memo .d { font-size: .85rem; color: var(--muted); }
 .memo pre { margin: 0; white-space: pre-wrap; font: inherit; }
+.post { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.post .t { font-weight: 800; font-size: 1.1rem; }
+.post .d { font-size: .85rem; color: var(--muted); }
+.post pre { margin: 0; white-space: pre-wrap; font: inherit; word-break: break-word; }
+.post .row .btn { min-height: 44px; font-size: .9rem; }
+.msg { border-radius: 10px; padding: 10px 14px; background: var(--leaf-soft); }
+.msg.err { background: var(--warn-soft); color: var(--warn); }
 </style>
 </head>
 <body>
@@ -79,9 +86,10 @@ label { font-weight: 700; }
   </header>
 
   <div class="tabs" role="tablist" aria-label="コーナー">
-    <button role="tab" id="t-douwa" aria-selected="true" aria-controls="p-douwa" type="button">📖 童話</button>
-    <button role="tab" id="t-douyou" aria-selected="false" aria-controls="p-douyou" type="button">🎵 童謡</button>
-    <button role="tab" id="t-note" aria-selected="false" aria-controls="p-note" type="button">✏️ ノート</button>
+    <button role="tab" id="t-douwa" aria-selected="true" aria-controls="p-douwa" type="button">📖<br>童話</button>
+    <button role="tab" id="t-douyou" aria-selected="false" aria-controls="p-douyou" type="button">🎵<br>童謡</button>
+    <button role="tab" id="t-minna" aria-selected="false" aria-controls="p-minna" type="button">💬<br>みんな</button>
+    <button role="tab" id="t-note" aria-selected="false" aria-controls="p-note" type="button">✏️<br>ノート</button>
   </div>
 
   <!-- 童話 -->
@@ -105,6 +113,24 @@ label { font-weight: 700; }
     <div class="season" id="seasonBox"></div>
     <div class="note">歌詞は著作権の関係で載せていません。曲の成り立ちと、思い出すきっかけをご紹介します。歌声は、下のボタンから、動画サイトで探せます。</div>
     <div id="songs" class="wrap" style="gap:12px"></div>
+  </section>
+
+  <!-- みんなの思い出 -->
+  <section id="p-minna" role="tabpanel" aria-labelledby="t-minna" class="wrap" style="gap:12px" hidden>
+    <div class="card">
+      <h2>みんなの思い出</h2>
+      <p style="color:var(--muted)">子どものころの歌、お話、映画、遊び。思い出を、ひとことでも、書いてみませんか。ほかの方の思い出を読んで、「わかる」を押すこともできます。</p>
+      <p class="note">ここに書いた内容は、<b>だれでも読めるように公開</b>されます。本名・ご住所・電話番号・メールアドレスは、書かないでください。ほかの人を悪く言う内容や、いやな気持ちになる投稿は、通報で隠せます。</p>
+      <label for="pNick">ニックネーム（本名ではなく）</label>
+      <input type="text" id="pNick" maxlength="20" placeholder="例：熊本のあんず">
+      <label for="pTitle">題名</label>
+      <input type="text" id="pTitle" maxlength="40" placeholder="例：映画館の思い出">
+      <label for="pText">思い出したこと</label>
+      <textarea id="pText" maxlength="1500" placeholder="だれと、どこで、どんな気持ちでしたか。"></textarea>
+      <div class="row"><button class="btn pri" id="pSend" type="button">みんなに投稿する</button></div>
+      <div id="pMsg" role="status" aria-live="polite" hidden></div>
+    </div>
+    <div id="posts" class="wrap" style="gap:10px"><p class="src">読みこみ中です…</p></div>
   </section>
 
   <!-- ノート -->
@@ -153,6 +179,8 @@ label { font-weight: 700; }
 <script>
 (function () {
   'use strict';
+  /* みんなの思い出の置き場（omoide-server/ のプログラムを Cloudflare に置いたら有効になる） */
+  var OMOIDE = 'https://kesera-omoide.kogentext.workers.dev';
   var $ = function (s) { return document.querySelector(s); };
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function lsGet(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
@@ -298,8 +326,9 @@ label { font-weight: 700; }
       var idx = list.length - 1 - i;
       var el = document.createElement('div');
       el.className = 'memo';
-      el.innerHTML = '<span class="t">' + esc(m.t || '（題名なし）') + '</span><span class="d">' + esc(m.d) + '</span><pre>' + esc(m.x) + '</pre><div class="row"><button class="btn" type="button">消す</button></div>';
-      el.querySelector('button').addEventListener('click', function () {
+      el.innerHTML = '<span class="t">' + esc(m.t || '（題名なし）') + '</span><span class="d">' + esc(m.d) + '</span><pre>' + esc(m.x) + '</pre><div class="row"><button class="btn" type="button" data-share>💬 みんなに投稿する</button><button class="btn" type="button" data-del>消す</button></div>';
+      el.querySelector('[data-share]').addEventListener('click', function () { go('minna'); $('#pTitle').value = m.t || ''; $('#pText').value = m.x; $('#pText').focus(); });
+      el.querySelector('[data-del]').addEventListener('click', function () {
         if (!confirm('このノートを消します。よろしいですか。')) return;
         var cur = lsGet('kesera-douyou-memo', []);
         cur.splice(idx, 1);
@@ -321,16 +350,75 @@ label { font-weight: 700; }
   });
   renderMemos();
 
+  /* ---------- みんなの思い出（公開） ---------- */
+  function newToken() { var a = new Uint8Array(16); (window.crypto || window.msCrypto).getRandomValues(a); return Array.prototype.map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('') + 'k'; }
+  function say(t, err) { var m = $('#pMsg'); m.hidden = false; m.className = 'msg' + (err ? ' err' : ''); m.textContent = t; }
+  function api(path, body) {
+    return fetch(OMOIDE + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}).then(function (r) { return r.json().then(function (j) { j._status = r.status; return j; }); });
+  }
+  function fmt(ms) { var d = new Date(ms); return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日'; }
+  function loadPosts() {
+    var h = $('#posts');
+    api('/list').then(function (j) {
+      var mine = lsGet('kesera-omoide-mine', {});
+      var liked = lsGet('kesera-omoide-liked', {});
+      h.innerHTML = '';
+      if (!j.posts || !j.posts.length) { h.innerHTML = '<p class="src">まだ、投稿はありません。最初の一人になりませんか。</p>'; return; }
+      j.posts.forEach(function (p) {
+        var el = document.createElement('div');
+        el.className = 'post';
+        el.innerHTML = '<span class="t">' + esc(p.title) + '</span><span class="d">' + esc(p.nick) + 'さん ・ ' + esc(fmt(p.created)) + '</span><pre>' + esc(p.body) + '</pre>' +
+          '<div class="row"><button class="btn" type="button" data-like>👍 わかる ' + (p.likes || 0) + '</button><button class="btn" type="button" data-rep>通報</button>' + (mine[p.id] ? '<button class="btn" type="button" data-del>自分の投稿を消す</button>' : '') + '</div>';
+        var lk = el.querySelector('[data-like]');
+        if (liked[p.id]) lk.setAttribute('aria-pressed', 'true');
+        lk.addEventListener('click', function () {
+          if (liked[p.id]) return;
+          api('/like', { id: p.id }).then(function () { liked[p.id] = 1; lsSet('kesera-omoide-liked', liked); lk.setAttribute('aria-pressed', 'true'); lk.textContent = '👍 わかる ' + ((p.likes || 0) + 1); });
+        });
+        el.querySelector('[data-rep]').addEventListener('click', function () {
+          if (!confirm('この投稿を、いやな内容として通報します。よろしいですか。')) return;
+          api('/report', { id: p.id }).then(function () { alert('通報を受け付けました。ありがとうございます。'); });
+        });
+        var dl = el.querySelector('[data-del]');
+        if (dl) dl.addEventListener('click', function () {
+          if (!confirm('あなたの投稿を消します。よろしいですか。')) return;
+          api('/delete', { id: p.id, token: mine[p.id] }).then(function (r) { if (r.ok) { delete mine[p.id]; lsSet('kesera-omoide-mine', mine); loadPosts(); } });
+        });
+        h.appendChild(el);
+      });
+    }).catch(function () {
+      h.innerHTML = '<p class="msg err">みんなの思い出は、ただいま準備中です。もうしばらくお待ちください。ご自分の「ノート」は、いつもどおり使えます。</p>';
+    });
+  }
+  $('#pNick').value = lsGet('kesera-omoide-nick', '');
+  $('#pSend').addEventListener('click', function () {
+    var body = $('#pText').value.trim();
+    if (body.length < 5) { say('思い出を、もう少し書いてみてください。', true); return; }
+    var tok = newToken(), btn = $('#pSend');
+    btn.disabled = true;
+    lsSet('kesera-omoide-nick', $('#pNick').value.trim());
+    api('/post', { nick: $('#pNick').value.trim(), title: $('#pTitle').value.trim(), body: body, token: tok }).then(function (r) {
+      if (r.held) { say(r.message, false); return; }
+      if (r.ok) {
+        var mine = lsGet('kesera-omoide-mine', {}); mine[r.id] = tok; lsSet('kesera-omoide-mine', mine);
+        $('#pTitle').value = ''; $('#pText').value = '';
+        say('投稿しました。ありがとうございます。', false); loadPosts();
+      } else say(r.message || 'うまく送れませんでした。時間をおいて、もう一度お試しください。', true);
+    }).catch(function () { say('いまは、投稿できません（準備中です）。書いた内容は、「ノート」に残しておけます。', true); })
+      .then(function () { btn.disabled = false; });
+  });
+
   /* ---------- タブ・文字サイズ ---------- */
   function go(name) {
-    ['douwa', 'douyou', 'note'].forEach(function (k) {
+    ['douwa', 'douyou', 'minna', 'note'].forEach(function (k) {
       $('#p-' + k).hidden = k !== name;
       $('#t-' + k).setAttribute('aria-selected', k === name ? 'true' : 'false');
     });
     if (name !== 'douwa') stopRead();
+    if (name === 'minna') loadPosts();
     window.scrollTo(0, 0);
   }
-  ['douwa', 'douyou', 'note'].forEach(function (k) { $('#t-' + k).addEventListener('click', function () { go(k); }); });
+  ['douwa', 'douyou', 'minna', 'note'].forEach(function (k) { $('#t-' + k).addEventListener('click', function () { go(k); }); });
   var big = lsGet('kesera.yobou.big', false);
   function applyBig() { document.documentElement.classList.toggle('big', !!big); $('#bigBtn').setAttribute('aria-pressed', big ? 'true' : 'false'); }
   $('#bigBtn').addEventListener('click', function () { big = !big; lsSet('kesera.yobou.big', big); applyBig(); });
