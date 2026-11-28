@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="ja" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>童謡・童話倶楽部｜ケセラ</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&display=swap">
+<style>
+:root {
+  --bg: #f7f4ee; --surface: #ffffff; --fg: #2a3038; --muted: #5a6370; --line: #ddd5c6;
+  --accent: #b5532a; --accent-ink: #ffffff; --accent-soft: #f8e6da;
+  --leaf: #3f6b57; --leaf-soft: #dfece5; --warn: #7a5200; --warn-soft: #f8ecd2;
+  --f: 'BIZ UDGothic', 'BIZ UD Gothic', 'Hiragino Sans', 'Yu Gothic', 'Meiryo', sans-serif;
+  --base: 18px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #171b22; --surface: #1f252e; --fg: #ecebee; --muted: #aab1bb; --line: #343c48;
+    --accent: #f0a37e; --accent-ink: #2a1408; --accent-soft: #3a2a20;
+    --leaf: #8cc5a7; --leaf-soft: #223329; --warn: #f0c27a; --warn-soft: #3a2f1a; color-scheme: dark;
+  }
+}
+:root.big { --base: 21px; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--f); font-size: var(--base); line-height: 1.9; padding-block: 20px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+h1, h2, h3 { margin: 0; line-height: 1.45; text-wrap: balance; }
+h1 { font-size: 1.6rem; font-weight: 800; }
+h2 { font-size: 1.3rem; font-weight: 800; }
+h3 { font-size: 1.05rem; font-weight: 800; color: var(--leaf); }
+p { margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+a { color: var(--accent); }
+.back a { display: inline-flex; align-items: center; min-height: 48px; font-weight: 700; text-decoration: none; }
+.tag { display: inline-block; font-size: .75rem; letter-spacing: .12em; color: var(--warn); background: var(--warn-soft); padding: 2px 10px; border-radius: 4px; font-weight: 700; align-self: flex-start; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.note { background: var(--warn-soft); color: var(--warn); border-radius: 10px; padding: 12px 14px; font-size: .95rem; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn { min-height: 48px; padding: 6px 16px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--surface); font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; color: var(--fg); }
+.btn.pri { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.tabs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 6px 0; }
+.tabs button { min-height: 52px; border-radius: 10px; border: 2px solid var(--line); background: var(--surface); font-weight: 800; }
+.tabs button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+section[hidden] { display: none; }
+details.unit { background: var(--surface); border: 1.5px solid var(--line); border-radius: 12px; }
+details.unit > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 16px; font-weight: 800; font-size: 1.1rem; }
+details.unit > summary::-webkit-details-marker { display: none; }
+details.unit > summary small { display: block; font-weight: 400; color: var(--muted); font-size: .8rem; }
+details.unit > summary .ar { margin-left: auto; transition: transform .15s; }
+details.unit[open] > summary .ar { transform: rotate(90deg); }
+details.unit[open] > summary { border-bottom: 1px solid var(--line); }
+.body { padding: 14px 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+.story p { text-indent: 1em; margin-bottom: .6em; }
+.ask { background: var(--accent-soft); border-radius: 10px; padding: 10px 14px; }
+.fact { background: var(--leaf-soft); border-radius: 10px; padding: 10px 14px; }
+.src { font-size: .88rem; color: var(--muted); }
+.season { background: var(--leaf-soft); border-radius: 12px; padding: 12px 14px; }
+textarea { width: 100%; min-height: 130px; font: inherit; line-height: 1.7; padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface); color: var(--fg); }
+input[type=text] { width: 100%; min-height: 48px; font: inherit; padding: 6px 12px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface); color: var(--fg); }
+label { font-weight: 700; }
+.memo { background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--accent); border-radius: 10px; padding: 10px 14px; display: flex; flex-direction: column; gap: 6px; }
+.memo .t { font-weight: 800; }
+.memo .d { font-size: .85rem; color: var(--muted); }
+.memo pre { margin: 0; white-space: pre-wrap; font: inherit; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="back"><a id="backLink" href="kesera-club.html">← ケセラにもどる</a></p>
+  <header class="card">
+    <span class="tag">心をほぐす時間</span>
+    <h1>童謡・童話倶楽部</h1>
+    <p style="color:var(--muted)">昔の歌とお話にふれて、子どものころの景色を思い出しましょう。聞く、読む、そして思い出をノートに残せます。</p>
+    <div class="row">
+      <button class="btn" id="bigBtn" type="button" aria-pressed="false">文字を大きくする</button>
+    </div>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="コーナー">
+    <button role="tab" id="t-douwa" aria-selected="true" aria-controls="p-douwa" type="button">📖 童話</button>
+    <button role="tab" id="t-douyou" aria-selected="false" aria-controls="p-douyou" type="button">🎵 童謡</button>
+    <button role="tab" id="t-note" aria-selected="false" aria-controls="p-note" type="button">✏️ ノート</button>
+  </div>
+
+  <!-- 童話 -->
+  <section id="p-douwa" role="tabpanel" aria-labelledby="t-douwa" class="wrap" style="gap:12px">
+    <div class="note">ここのお話は、昔から語りつがれてきた物語を、読みやすく書きなおしたものです。原作の文章そのものではありません。原作を読みたい方は、著作権の切れた作品を集めた「青空文庫」をご案内します。</div>
+    <div class="card">
+      <h3>声で聞く</h3>
+      <div class="row">
+        <button class="btn" data-rate="0.8" type="button" aria-pressed="false">ゆっくり</button>
+        <button class="btn" data-rate="0.95" type="button" aria-pressed="true">ふつう</button>
+        <button class="btn" id="stopRead" type="button">止める</button>
+      </div>
+      <p class="src">いまは、お使いのスマホの読み上げ声です。機種によって声が違い、読みちがえることもあります。</p>
+    </div>
+    <div id="stories" class="wrap" style="gap:12px"></div>
+    <p class="src">原作を読む：<a href="https://www.aozora.gr.jp/" target="_blank" rel="noopener">青空文庫</a>（宮沢賢治さん、新美南吉さんなどの作品が無料で読めます）</p>
+  </section>
+
+  <!-- 童謡 -->
+  <section id="p-douyou" role="tabpanel" aria-labelledby="t-douyou" class="wrap" style="gap:12px" hidden>
+    <div class="season" id="seasonBox"></div>
+    <div class="note">歌詞は著作権の関係で載せていません。曲の成り立ちと、思い出すきっかけをご紹介します。歌声は、下のボタンから、動画サイトで探せます。</div>
+    <div id="songs" class="wrap" style="gap:12px"></div>
+  </section>
+
+  <!-- ノート -->
+  <section id="p-note" role="tabpanel" aria-labelledby="t-note" class="wrap" style="gap:12px" hidden>
+    <div class="card">
+      <h2>思い出ノート</h2>
+      <p id="todayAsk" class="ask"></p>
+      <label for="mTitle">題名（歌やお話の名前など）</label>
+      <input type="text" id="mTitle" placeholder="例：映画館の思い出">
+      <label for="mText">思い出したこと</label>
+      <textarea id="mText" placeholder="だれと、どこで、どんな気持ちでしたか。ひと言でも大丈夫です。"></textarea>
+      <div class="row">
+        <button class="btn pri" id="mSave" type="button">ノートに残す</button>
+        <button class="btn" id="mAsk" type="button">別の問いかけ</button>
+      </div>
+      <p class="src">書いた内容は、このスマホの中にだけ保存されます。ほかの人には送られません。ブラウザの記録を消すと、ノートも消えます。</p>
+      <p class="note">思い出すと、つらい気持ちになる日もあります。そんなときは、無理に書かなくて大丈夫です。話を聞いてほしいときは、「よりそいホットライン」（0120-279-338、24時間・無料）などの相談窓口もあります。</p>
+    </div>
+    <div id="memos" class="wrap" style="gap:10px"></div>
+  </section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (s) { return document.querySelector(s); };
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function lsGet(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+
+  /* ケセラから来たときだけ戻るリンクを出す（単体で開いても壊れない） */
+  /* 戻り先は同じ場所の kesera-club.html */
+
+  /* ---------- 童話（昔話の書きなおし） ---------- */
+  var STORIES = [
+    { id: 'momo', ic: '🍑', t: '桃太郎', sub: '日本の昔話',
+      body: [
+        'むかしむかし、あるところに、おじいさんとおばあさんが住んでいました。おじいさんは山へしばかりに、おばあさんは川へせんたくに行きました。',
+        'おばあさんが川でせんたくをしていると、川上から、大きな大きな桃が、どんぶらこ、どんぶらこと流れてきました。おばあさんは桃を家に持ち帰り、おじいさんと二人で切ろうとしました。すると、桃がぱかっと割れて、中から元気な男の赤ちゃんが飛び出しました。',
+        '二人は、この子を「桃太郎」と名づけ、大切に育てました。桃太郎は、力持ちで心のやさしい若者になりました。',
+        'そのころ、海の向こうの鬼ヶ島から、鬼たちが来て、村の人を困らせていました。桃太郎は「わたしが、鬼を退治に行きます」と言いました。おばあさんは、きびだんごを作って持たせてくれました。',
+        '道の途中で、犬、さる、きじに出会いました。「きびだんごを一つください。おともします」。桃太郎は、だんごを分けてあげて、三匹を仲間にしました。',
+        '鬼ヶ島に着くと、仲間と力をあわせて、鬼たちをこらしめました。鬼たちは「もう悪いことはしません」とあやまりました。桃太郎たちは、宝物をみんなで持ち帰り、村の人にも分けました。おじいさんとおばあさんは、桃太郎の無事の帰りを、涙を流して喜びました。'
+      ],
+      ask: '子どものころ、この話はだれが話してくれましたか。絵本でしたか、紙芝居でしたか。' },
+    { id: 'urashima', ic: '🐢', t: '浦島太郎', sub: '日本の昔話',
+      body: [
+        'むかしむかし、海辺の村に、浦島太郎という、やさしい漁師がいました。',
+        'ある日、浜で、子どもたちが亀をいじめていました。太郎は「かわいそうに。逃がしておやり」と言って、亀を海に帰してやりました。',
+        '数日後、太郎が舟で釣りをしていると、あの亀が現れて言いました。「先日はありがとうございました。お礼に、竜宮城へご案内します」。太郎は亀の背に乗り、海の底へ向かいました。',
+        '竜宮城では、乙姫さまが出迎えてくれました。おいしいごちそう、美しい踊り。太郎は、楽しくて、時のたつのを忘れました。',
+        'けれど、ふと、村のことが気にかかりました。「そろそろ帰ります」。乙姫さまは、別れぎわに、きれいな玉手箱をくれました。「決して、あけてはいけません」。',
+        '浜に帰ると、村の景色はすっかり変わり、知っている人は、だれもいませんでした。竜宮城で過ごすうちに、長い長い年月が流れていたのです。',
+        '太郎は、心細くなり、玉手箱をあけてしまいました。すると、白い煙が立ちのぼり、太郎は、おじいさんになってしまいました。'
+      ],
+      ask: '「あけてはいけない」と言われたら、あなたはあけますか。子どものころは、どう思いましたか。' },
+    { id: 'kasa', ic: '🎋', t: 'かさじぞう', sub: '日本の昔話',
+      body: [
+        'むかしむかし、雪の深い村に、貧しいおじいさんとおばあさんが住んでいました。お正月が近いのに、お餅を買うお金がありません。',
+        'おじいさんは、手作りの笠を五つ作って、町へ売りに行きました。でも、雪の中、笠は一つも売れません。',
+        '帰り道、雪をかぶったお地蔵さまが六体、並んで立っていました。「寒かろう。わしの笠で、ごめんくだされ」。おじいさんは、五体のお地蔵さまに笠をかぶせ、足りない一体には、自分の手ぬぐいをかぶせてあげました。',
+        '手ぶらで帰ったおじいさんを、おばあさんは責めませんでした。「いいことをしましたね」と笑って、二人は、お湯だけで、静かな大みそかを迎えました。',
+        '夜ふけ、外から「よいしょ、よいしょ」と声が聞こえました。戸をあけると、お餅や魚、お米や野菜が、山のように置かれていました。笠をかぶったお地蔵さまの、後ろ姿が見えたような気がしました。二人は、手をあわせて、ありがたく新年を迎えました。'
+      ],
+      ask: 'お正月の思い出は何ですか。お餅、家族、雪の景色……。ひとつだけ、思い出してみましょう。' },
+    { id: 'chumon', ic: '🐱', t: '注文の多い料理店', sub: '宮沢賢治さんの作品（あらすじ）',
+      body: [
+        '二人の若い紳士が、猟銃をかついで、山の中へ入っていきました。ところが、道に迷い、案内人ともはぐれ、お腹もぺこぺこです。',
+        'そこへ、立派な西洋料理店「山猫軒」が現れました。二人は大喜びで入ります。ところが、中に進むたびに、「髪をとかしてください」「くつの泥を落としてください」「金属のものを置いてください」と、注文がどんどん出てきます。',
+        '二人は「ずいぶん丁寧な店だ」と喜んで従いますが、とうとう「からだにクリームをぬってください」「塩をよくもみこんでください」という注文になって、ようやく気がつきます。食べられるのは、自分たちだったのです。',
+        '二人が震えていると、飼い犬が戻ってきて、山猫たちを追い払い、二人は助かります。けれど、恐ろしさで、くしゃくしゃになった顔は、東京へ帰って、お湯に入っても、元には戻らなかった、というお話です。',
+        '（これは、原作を読んだ私が書いた、あらすじです。原作は、賢治さんならではの、不思議な言葉の調子が魅力です。ぜひ青空文庫で、本文をお読みください。）'
+      ],
+      ask: '賢治さんの作品で、好きなものはありますか。「雨ニモマケズ」や「銀河鉄道の夜」を思い出す方も、多いかもしれませんね。' }
+  ];
+
+  var rate = 0.95;
+  function stopRead() { try { speechSynthesis.cancel(); } catch (e) {} }
+  function readStory(s) {
+    stopRead();
+    if (!('speechSynthesis' in window)) { alert('この端末では、読み上げが使えません。'); return; }
+    var u = new SpeechSynthesisUtterance(s.t + '。' + s.body.join(' '));
+    u.lang = 'ja-JP'; u.rate = rate;
+    speechSynthesis.speak(u);
+  }
+  var stHost = $('#stories');
+  STORIES.forEach(function (s) {
+    var d = document.createElement('details');
+    d.className = 'unit';
+    d.innerHTML = '<summary><span style="font-size:1.6rem">' + s.ic + '</span><span>' + esc(s.t) + '<small>' + esc(s.sub) + '</small></span><span class="ar">▶</span></summary>' +
+      '<div class="body"><div class="row"><button class="btn pri" type="button">🔊 声で聞く</button></div>' +
+      '<div class="story">' + s.body.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>' +
+      '<p class="ask"><b>思い出してみましょう</b><br>' + esc(s.ask) + '</p></div>';
+    d.querySelector('button').addEventListener('click', function () { readStory(s); });
+    d.addEventListener('toggle', function () { if (!d.open) stopRead(); });
+    stHost.appendChild(d);
+  });
+  document.querySelectorAll('[data-rate]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      rate = Number(b.dataset.rate);
+      document.querySelectorAll('[data-rate]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    });
+  });
+  $('#stopRead').addEventListener('click', stopRead);
+
+  /* ---------- 童謡（歌詞は載せない） ---------- */
+  /* 作者・時代は、広く知られている範囲だけを記載（細かい年は載せない） */
+  var SONGS = [
+    { t: '赤とんぼ', by: '作詞 三木露風　作曲 山田耕筰', era: '大正〜昭和初期', m: [9, 10, 11],
+      fact: '三木露風さんが、幼い日をなつかしんで作った詩に、のちに山田耕筰さんが曲をつけたと伝えられています。',
+      ask: '夕方、赤とんぼを見た場所はどこでしたか。だれと一緒でしたか。' },
+    { t: 'ふるさと', by: '作詞 高野辰之　作曲 岡野貞一', era: '大正時代（小学校の唱歌）', m: [1, 5, 8, 12],
+      fact: '小学校で歌われた唱歌として、長く親しまれています。',
+      ask: 'ふるさとで、いちばん思い出す景色は何ですか。山、川、家の前の道……。' },
+    { t: '靴が鳴る', by: '作詞 清水かつら　作曲 弘田龍太郎', era: '大正時代', m: [3, 4, 5],
+      fact: '春の野原へ出かけていく、わくわくした気持ちを歌った童謡です。',
+      ask: '子どものころ、はじめて買ってもらった靴を覚えていますか。' },
+    { t: '七つの子', by: '作詞 野口雨情　作曲 本居長世', era: '大正時代', m: [6, 7, 11, 12],
+      fact: '野口雨情さんと本居長世さんは、ほかにも多くの童謡を残しました。',
+      ask: '夕暮れ、家に帰る道で、カラスの声を聞いた思い出はありますか。' },
+    { t: '浜辺の歌', by: '作詞 林古渓　作曲 成田為三', era: '大正時代', m: [6, 7, 8, 9],
+      fact: '海辺の景色と、なつかしい思いを歌った曲です。',
+      ask: '海へ行った、いちばん古い記憶は何ですか。' },
+    { t: 'どんぐりころころ', by: '作詞 青木存義　作曲 梁田貞', era: '大正時代', m: [9, 10, 11],
+      fact: '秋になると、幼稚園や保育園でもよく歌われる童謡です。',
+      ask: 'どんぐりや栗を拾った思い出はありますか。場所はどこでしたか。' },
+    { t: '赤い靴', by: '作詞 野口雨情　作曲 本居長世', era: '大正時代', m: [],
+      fact: '野口雨情さんの作った、よく知られた童謡のひとつです。',
+      ask: 'この曲を聞くと、どんな景色が浮かびますか。' },
+    { t: '夕焼け小焼け', by: '作詞 中村雨紅　作曲 草川信', era: '大正時代', m: [],
+      fact: '夕方の町で、いまも流れている地域があります。',
+      ask: '夕方、遊びを切り上げて、家へ帰った道を思い出せますか。晩ごはんのにおいは、していましたか。' }
+  ];
+  var mon = new Date().getMonth() + 1;
+  var inSeason = SONGS.filter(function (s) { return s.m.indexOf(mon) >= 0; });
+  $('#seasonBox').innerHTML = '<b>' + mon + '月のおすすめ</b><br>' + (inSeason.length ? inSeason.map(function (s) { return esc(s.t); }).join('、') : 'お好きな歌を、ひとつ選んで、ゆっくりどうぞ。');
+  var sgHost = $('#songs');
+  SONGS.forEach(function (s) {
+    var q = encodeURIComponent(s.t + ' 童謡');
+    var d = document.createElement('details');
+    d.className = 'unit';
+    d.innerHTML = '<summary><span style="font-size:1.6rem">🎵</span><span>' + esc(s.t) + '<small>' + esc(s.by) + '</small></span><span class="ar">▶</span></summary>' +
+      '<div class="body"><p class="fact"><b>' + esc(s.era) + '</b><br>' + esc(s.fact) + '</p>' +
+      '<p class="ask"><b>思い出してみましょう</b><br>' + esc(s.ask) + '</p>' +
+      '<div class="row"><a class="btn pri" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=' + q + '">▶ 歌を探して聞く</a>' +
+      '<button class="btn" type="button">✏️ 思い出をノートに書く</button></div></div>';
+    d.querySelector('button').addEventListener('click', function () { go('note'); $('#mTitle').value = s.t; setAsk(s.ask); $('#mText').focus(); });
+    sgHost.appendChild(d);
+  });
+
+  /* ---------- 思い出ノート ---------- */
+  var ASKS = SONGS.map(function (s) { return s.ask; }).concat(STORIES.map(function (s) { return s.ask; })).concat([
+    '子どものころ、いちばん楽しかった遊びは何ですか。',
+    'はじめて映画館に行った日を、覚えていますか。',
+    'おうちの晩ごはんで、思い出す味は何ですか。'
+  ]);
+  var curAsk = ASKS[Math.floor(Math.random() * ASKS.length)];
+  function setAsk(t) { curAsk = t; $('#todayAsk').textContent = '💭 ' + t; }
+  setAsk(curAsk);
+  $('#mAsk').addEventListener('click', function () { setAsk(ASKS[Math.floor(Math.random() * ASKS.length)]); });
+
+  function renderMemos() {
+    var list = lsGet('kesera-douyou-memo', []);
+    var h = $('#memos');
+    h.innerHTML = '';
+    if (!list.length) { h.innerHTML = '<p class="src">まだ、ノートはありません。</p>'; return; }
+    list.slice().reverse().forEach(function (m, i) {
+      var idx = list.length - 1 - i;
+      var el = document.createElement('div');
+      el.className = 'memo';
+      el.innerHTML = '<span class="t">' + esc(m.t || '（題名なし）') + '</span><span class="d">' + esc(m.d) + '</span><pre>' + esc(m.x) + '</pre><div class="row"><button class="btn" type="button">消す</button></div>';
+      el.querySelector('button').addEventListener('click', function () {
+        if (!confirm('このノートを消します。よろしいですか。')) return;
+        var cur = lsGet('kesera-douyou-memo', []);
+        cur.splice(idx, 1);
+        lsSet('kesera-douyou-memo', cur);
+        renderMemos();
+      });
+      h.appendChild(el);
+    });
+  }
+  $('#mSave').addEventListener('click', function () {
+    var x = $('#mText').value.trim();
+    if (!x) { $('#mText').focus(); return; }
+    var list = lsGet('kesera-douyou-memo', []);
+    var n = new Date();
+    list.push({ t: $('#mTitle').value.trim(), x: x, d: n.getFullYear() + '年' + (n.getMonth() + 1) + '月' + n.getDate() + '日' });
+    if (!lsSet('kesera-douyou-memo', list)) { alert('この端末では、保存できませんでした。'); return; }
+    $('#mTitle').value = ''; $('#mText').value = '';
+    renderMemos();
+  });
+  renderMemos();
+
+  /* ---------- タブ・文字サイズ ---------- */
+  function go(name) {
+    ['douwa', 'douyou', 'note'].forEach(function (k) {
+      $('#p-' + k).hidden = k !== name;
+      $('#t-' + k).setAttribute('aria-selected', k === name ? 'true' : 'false');
+    });
+    if (name !== 'douwa') stopRead();
+    window.scrollTo(0, 0);
+  }
+  ['douwa', 'douyou', 'note'].forEach(function (k) { $('#t-' + k).addEventListener('click', function () { go(k); }); });
+  var big = lsGet('kesera.yobou.big', false);
+  function applyBig() { document.documentElement.classList.toggle('big', !!big); $('#bigBtn').setAttribute('aria-pressed', big ? 'true' : 'false'); }
+  $('#bigBtn').addEventListener('click', function () { big = !big; lsSet('kesera.yobou.big', big); applyBig(); });
+  applyBig();
+  window.addEventListener('pagehide', stopRead);
+})();
+</script>
+</body>
+</html>
