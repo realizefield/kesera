@@ -882,7 +882,7 @@ button[aria-pressed="true"] { font-weight:700; }
       <p class="muted" id="memoMsg" role="status"></p>
       <textarea id="memoText" readonly aria-label="メモの文字" placeholder="ここに、話した言葉が文字で出ます"></textarea>
       <div class="memo-row"><b>予定の日</b>
-        <button class="btn" type="button" data-memoday="0">きょう</button><button class="btn" type="button" data-memoday="1">あした</button><button class="btn" type="button" data-memoday="2">あさって</button></div>
+        <button class="btn" type="button" data-memoday="0">きょう</button><button class="btn" type="button" data-memoday="1">あした</button><button class="btn" type="button" data-memoday="2">あさって</button><button class="btn" type="button" id="memoCal" aria-label="カレンダーを開いて、日にちを選ぶ">📆 カレンダー</button></div>
       <div class="memo-row"><input type="date" id="memoDate" aria-label="予定の日"><input type="time" id="memoTime" aria-label="時刻（なくても大丈夫です）"></div>
       <div class="row"><button class="btn primary" id="memoSave" type="button">💾 保存</button><button class="btn primary" id="memoPlan" type="button">📅 予定予約</button></div>
       <div id="memoList"></div>
@@ -4844,6 +4844,17 @@ button[aria-pressed="true"] { font-weight:700; }
   $('memoFix').addEventListener('click', function () { var x = $('memoText'); x.readOnly = false; x.focus(); $('memoMsg').textContent = '文字を直せます。直したら「保存」か「予定予約」を押してください。'; });
   Array.prototype.forEach.call(document.querySelectorAll('[data-memoday]'), function (b) {
     b.addEventListener('click', function () { var d = new Date(); d.setDate(d.getDate() + (+b.getAttribute('data-memoday'))); $('memoDate').value = ymd(d); });
+  });
+  /* 「カレンダー」ボタン：月のカレンダーを開いて、日にちを選ぶ */
+  $('memoCal').addEventListener('click', function () {
+    var inp = $('memoDate');
+    if (!inp.value) inp.value = ymd(new Date());
+    try { if (inp.showPicker) { inp.showPicker(); return; } } catch (e) {}
+    try { inp.focus(); inp.click(); } catch (e2) {}
+  });
+  $('memoDate').addEventListener('change', function () {
+    var v = $('memoDate').value;
+    if (v) $('memoMsg').textContent = '予定の日：' + dayLabel(v, $('memoTime').value) + '。よければ「予定予約」を押してください。';
   });
   var memoRec = null;
   if (!SR) { $('memoMic').hidden = true; $('memoText').readOnly = false; $('memoMsg').textContent = 'この端末では、声で入れる機能が使えません。文字で入れてください。'; }
