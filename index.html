@@ -6508,14 +6508,16 @@ button[aria-pressed="true"] { font-weight:700; }
         if (!window.__keseraArt) return;
         var mo = new Date().getMonth() + 1;
         /* 季節ごとの景色。最初の1枚が、その月のおもな絵。数秒ごとに、ゆっくり入れかわる */
-        var SET = (mo === 12 || mo === 1) ? [['snow', {}], ['winter', {}], ['moon', {}]]
+        var AKI = [['photo', 'hero/aki1.jpg'], ['photo', 'hero/aki2.jpg'], ['photo', 'hero/aki3.jpg'], ['photo', 'hero/aki4.jpg'], ['photo', 'hero/aki5.jpg']];
+        var SET = mo === 12 ? AKI /* 12月の水彩画ができるまで秋の絵 */
+          : mo === 1 ? [['snow', {}], ['winter', {}], ['moon', {}]]
           : mo === 2 ? [['plum', {}], ['snow', {}], ['bird', {}]]
           : mo <= 4 ? [['sakura', {}], ['field', { sun: 1, sky3: 1 }], ['river', {}], ['bird', {}]]
           : mo === 5 ? [['field', { sun: 1, sky3: 1 }], ['violet', {}], ['bamboo', {}], ['pond', {}]]
           : mo === 6 ? [['rain', {}], ['pond', {}], ['bamboo', {}], ['violet', {}]]
           : mo <= 8 ? [['summer', { cloud: 1 }], ['sea', {}], ['mountain', {}], ['night', {}]]
           : mo === 9 ? [['dragonfly', {}], ['moon', {}], ['mountain', {}], ['cloudant', {}]]
-          : [['photo', 'hero/aki1.jpg'], ['photo', 'hero/aki2.jpg'], ['photo', 'hero/aki3.jpg'], ['photo', 'hero/aki4.jpg'], ['photo', 'hero/aki5.jpg']];
+          : AKI;
         var cur = 0, calm = false;
         var ar = E('div', 'stp-art'); ar.setAttribute('aria-hidden', 'true');
         ar.style.cssText = 'position:relative;border-radius:14px;overflow:hidden;aspect-ratio:360/200;margin:-4px -4px 2px;background:var(--bg)';
