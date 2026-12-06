@@ -405,6 +405,9 @@ button[aria-pressed="true"] { font-weight:700; }
 .wxh-table tr.wxh-day td { background:var(--bg); font-weight:800; text-align:left; }
 .wxh-table tr.wxh-rain td { background:#e8f1fb; }
 .wxh-ic { font-size:1.4rem; }
+.wx-links { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:4px 0 6px; }
+.wx-links-t { flex:1 0 100%; font-size:.9rem; font-weight:700; color:var(--muted); }
+.wx-links .btn { flex:1 1 100px; min-height:48px; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; font-weight:700; color:var(--fg); }
 .wx-btns { display:flex; gap:8px; flex-wrap:wrap; margin:6px 0 4px; }
 .wx-btns .btn { flex:1 1 120px; min-height:54px; font-size:1.05rem; font-weight:700; border-color:var(--accent); }
 .wx-btns .btn[aria-pressed="true"] { background:var(--accent); color:var(--accent-ink); }
@@ -527,7 +530,9 @@ button[aria-pressed="true"] { font-weight:700; }
 <dialog class="design-dialog" id="wxHourDlg" aria-labelledby="wxHourT"><div style="display:flex;flex-direction:column;gap:10px;padding:10px">
 <div style="display:flex;align-items:center;gap:10px"><h2 id="wxHourT" style="margin:0;flex:1">🕒 1時間ごとの天気</h2><button class="btn" id="wxHourClose" type="button" aria-label="閉じる">閉じる</button></div>
 <p class="muted" id="wxHourPlace" style="margin:0"></p>
+<div class="row"><button class="btn" id="wxHourHere" type="button">📍 いまいる場所にする</button><button class="btn" id="wxHourHome" type="button" hidden>お住まいの県にもどす</button></div>
 <div id="wxHourBody" style="overflow:auto;max-height:62dvh"><p class="muted">読みこみ中です…</p></div>
+<div class="wx-links" id="wxLinks2"><span class="wx-links-t">ほかの天気サイトで見る</span><a class="btn" id="wxLnkTenki2" target="_blank" rel="noopener">tenki.jp</a><a class="btn" id="wxLnkJma2" target="_blank" rel="noopener">気象庁</a><a class="btn" id="wxLnkWn2" target="_blank" rel="noopener">ウェザーニュース</a></div>
 <p class="muted" style="margin:0;font-size:.85rem">気象データ：Open-Meteo（コンピューターによる予測値）。気象庁の予報と、数字が少しちがうことがあります。大雨や台風のときは、気象庁やテレビ・ラジオの情報も、あわせてご確認ください。</p>
 </div></dialog>
 <dialog class="design-dialog location-dialog" id="memoDlg" aria-labelledby="memoDlgT"><div style="display:flex;flex-direction:column;gap:12px;padding:6px"><h2 id="memoDlgT" style="margin:0">📅 予約した予定の一覧</h2><div id="memoDlgList" style="display:flex;flex-direction:column;gap:8px;max-height:55vh;overflow-y:auto"></div><button class="btn primary" id="memoDlgClose" type="button" style="min-height:56px;font-size:1.1rem">閉じる</button></div></dialog>
@@ -567,6 +572,7 @@ button[aria-pressed="true"] { font-weight:700; }
     <div class="card greet">
       <h2 id="greet"></h2>
       <div class="wx-btns" role="tablist" aria-label="今日・明日・1週間の天気"><button class="btn" id="wxTabToday" type="button" role="tab" aria-pressed="true">☀ 今日の天気</button><button class="btn" id="wxTabTmr" type="button" role="tab" aria-pressed="false">📅 明日の天気</button><button class="btn" id="wxTabWeek" type="button" role="tab" aria-pressed="false">🗓 ここ1週間の天気</button><button class="btn" id="wxHourBtn" type="button" aria-haspopup="dialog">🕒 詳しく見る（1時間ごと）</button><button class="btn" id="wxMapBtn2" type="button">🗺 天気図</button></div>
+      <div class="wx-links" id="wxLinks"><span class="wx-links-t">くわしい天気サイト（お住まいの地域）</span><a class="btn" id="wxLnkTenki" target="_blank" rel="noopener">tenki.jp</a><a class="btn" id="wxLnkJma" target="_blank" rel="noopener">気象庁</a><a class="btn" id="wxLnkWn" target="_blank" rel="noopener">ウェザーニュース</a></div>
       <div id="wxPanel" hidden style="flex-direction:column;gap:8px"></div>
       <div class="wx-row"><div class="wx-icon" id="wxIcon" aria-hidden="false"></div><p id="wx"></p></div>
       <p id="wxWords" style="font-weight:700;font-size:1.12rem;margin:8px 0 4px"></p>
@@ -6950,10 +6956,31 @@ button[aria-pressed="true"] { font-weight:700; }
     function openDlg() { if (dlg.showModal) { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute('open', ''); }
     function closeDlg() { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); }
     $('wxHourClose').addEventListener('click', closeDlg);
+    /* お住まいの県 → tenki.jp の県ページ（tenki.jp の県ごとのページを確認して対応づけ） */
+    var TENKI = {'016000':'1/','020000':'2/5/','030000':'2/6/','040000':'2/7/','050000':'2/8/','060000':'2/9/','070000':'2/10/','080000':'3/11/','090000':'3/12/','100000':'3/13/','110000':'3/14/','120000':'3/15/','130000':'3/16/','140000':'3/17/','150000':'4/18/','160000':'4/19/','170000':'4/20/','180000':'4/21/','190000':'3/22/','200000':'3/23/','210000':'5/24/','220000':'5/25/','230000':'5/26/','240000':'5/27/','250000':'6/28/','260000':'6/29/','270000':'6/30/','280000':'6/31/','290000':'6/32/','300000':'6/33/','310000':'7/34/','320000':'7/35/','330000':'7/36/','340000':'7/37/','350000':'7/38/','360000':'8/39/','370000':'8/40/','380000':'8/41/','390000':'8/42/','400000':'9/43/','410000':'9/44/','420000':'9/45/','430000':'9/46/','440000':'9/47/','450000':'9/48/','460100':'9/49/','471000':'10/50/'};
+    var here = null; /* いまいる場所（この画面を開いている間だけ） */
     function where() {
       var code = load('kesera-pref', PREFS_DEFAULT), ll = PREF_LL[code] || PREF_LL[PREFS_DEFAULT];
-      return { ll: ll, name: prefName() };
+      if (here) return { ll: [here.lat, here.lon], name: 'いまいる場所', here: true, code: code };
+      return { ll: ll, name: prefName(), code: PREF_LL[code] ? code : PREFS_DEFAULT };
     }
+    function setLinks(suf) {
+      var w = where(), a = document.getElementById('wxLnkTenki' + suf), b = document.getElementById('wxLnkJma' + suf), c = document.getElementById('wxLnkWn' + suf);
+      if (a) a.href = 'https://tenki.jp/forecast/' + (TENKI[w.code] || '');
+      if (b) b.href = 'https://www.jma.go.jp/bosai/forecast/#area_type=offices&area_code=' + w.code;
+      if (c) c.href = 'https://weathernews.jp/onebox/' + w.ll[0].toFixed(3) + '/' + w.ll[1].toFixed(3) + '/';
+    }
+    function setAllLinks() { setLinks(''); setLinks('2'); }
+    setAllLinks();
+    var pf = $('wxPref'); if (pf) pf.addEventListener('change', function () { setTimeout(function () { setAllLinks(); cache = null; }, 50); });
+    $('wxHourHere').addEventListener('click', function () {
+      if (!navigator.geolocation) { $('wxHourPlace').textContent = 'この端末では、いまいる場所を調べられません。'; return; }
+      $('wxHourPlace').textContent = '場所を調べています…（許可の画面が出たら「許可」を押してください）';
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        here = { lat: pos.coords.latitude, lon: pos.coords.longitude }; cache = null; $('wxHourHere').hidden = true; $('wxHourHome').hidden = false; setAllLinks(); load1();
+      }, function () { $('wxHourPlace').textContent = 'いまいる場所を、取れませんでした。お住まいの県の天気を表示しています。'; load1(); }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 600000 });
+    });
+    $('wxHourHome').addEventListener('click', function () { here = null; cache = null; $('wxHourHere').hidden = false; $('wxHourHome').hidden = true; setAllLinks(); load1(); });
     function render(j) {
       var body = $('wxHourBody'); body.innerHTML = '';
       var h = j && j.hourly; if (!h || !h.time || !h.time.length) throw 0;
@@ -6983,7 +7010,7 @@ button[aria-pressed="true"] { font-weight:700; }
       var tip = E('p', 'muted', '青い行は、雨の確率が50%以上、または雨が降りそうな時間です。「雨量」は、1時間に降る雨の量（mm）です。'); tip.style.margin = '8px 0 0'; body.appendChild(tip);
     }
     function load1() {
-      var w = where(); $('wxHourPlace').textContent = (w.name || '') + '（県庁所在地付近）の予測です。';
+      var w = where(); $('wxHourPlace').textContent = w.here ? 'いまいる場所の近くの予測です。' : (w.name || '') + '（県庁所在地付近）の予測です。';
       var body = $('wxHourBody'); body.innerHTML = ''; body.appendChild(E('p', 'muted', '読みこみ中です…'));
       var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + w.ll[0] + '&longitude=' + w.ll[1] + '&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m,wind_direction_10m&timezone=Asia%2FTokyo&forecast_days=3&wind_speed_unit=ms';
       var key = w.ll.join(',');
