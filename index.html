@@ -535,6 +535,16 @@ button[aria-pressed="true"] { font-weight:700; }
 <div class="wx-links" id="wxLinks2"><span class="wx-links-t">ほかの天気サイトで見る</span><a class="btn" id="wxLnkTenki2" target="_blank" rel="noopener">tenki.jp</a><a class="btn" id="wxLnkJma2" target="_blank" rel="noopener">気象庁</a><a class="btn" id="wxLnkWn2" target="_blank" rel="noopener">ウェザーニュース</a></div>
 <p class="muted" style="margin:0;font-size:.85rem">気象データ：Open-Meteo（コンピューターによる予測値）。気象庁の予報と、数字が少しちがうことがあります。大雨や台風のときは、気象庁やテレビ・ラジオの情報も、あわせてご確認ください。</p>
 </div></dialog>
+<dialog class="design-dialog location-dialog" id="newsDlg" aria-labelledby="newsDlgT"><div style="display:flex;flex-direction:column;gap:10px;padding:10px">
+<div style="display:flex;align-items:center;gap:10px"><h2 id="newsDlgT" style="margin:0;flex:1">📰 今日のニュース</h2><button class="btn" id="newsDlgClose" type="button" aria-label="閉じる">閉じる</button></div>
+<p class="muted" style="margin:0">Yahoo!ニュースが、別のタブで開きます。ケセラにもどるときは、ブラウザの「タブ」（重なった四角のボタン）から、ケセラを選んでください。</p>
+<div class="news-card" style="padding:0;border:0;box-shadow:none;background:none;gap:10px">
+<a class="btnlink primary" id="nwAll" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">📰</span>全国のニュース</a>
+<a class="btnlink primary" id="nwLocal" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">📍</span><span id="nwLocalName">地域のニュース</span></a>
+<a class="btnlink" href="https://news.yahoo.co.jp/ranking/access/news" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">🔥</span>いま読まれているニュース（トレンド）</a>
+<a class="btnlink" href="https://news.yahoo.co.jp/categories/domestic" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">🗾</span>国内のニュース</a>
+<a class="btnlink" href="https://news.yahoo.co.jp/categories/world" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">🌏</span>海外のニュース</a>
+</div></div></dialog>
 <dialog class="design-dialog location-dialog" id="memoDlg" aria-labelledby="memoDlgT"><div style="display:flex;flex-direction:column;gap:12px;padding:6px"><h2 id="memoDlgT" style="margin:0">📅 予約した予定の一覧</h2><div id="memoDlgList" style="display:flex;flex-direction:column;gap:8px;max-height:55vh;overflow-y:auto"></div><button class="btn primary" id="memoDlgClose" type="button" style="min-height:56px;font-size:1.1rem">閉じる</button></div></dialog>
 <dialog class="design-dialog location-dialog" id="oddDlg" aria-labelledby="oddT"><div style="display:flex;flex-direction:column;gap:12px;padding:6px">
 <h2 id="oddT" style="margin:0">🤔 おかしい？と思ったら<small style="display:block;font-size:.65em;font-weight:600">体調が変・詐欺かも</small></h2>
@@ -6972,10 +6982,13 @@ button[aria-pressed="true"] { font-weight:700; }
     }
     function setAllLinks() { setLinks(''); setLinks('2'); }
     $('wxNewsBtn').addEventListener('click', function () {
-      var e = document.querySelector('.news-card'); if (!e) return;
-      var sh = e.closest && e.closest('details.stp-shelf'); if (sh) sh.open = true;
-      try { e.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (x) { e.scrollIntoView(); }
+      var d = $('newsDlg'), ln = $('localNews'), nm = $('localNewsName');
+      $('nwAll').href = ($('latestNews') && $('latestNews').href) || 'https://news.yahoo.co.jp/';
+      $('nwLocal').href = (ln && ln.href) || 'https://news.yahoo.co.jp/';
+      $('nwLocalName').textContent = (nm && nm.textContent) || '地域のニュース';
+      if (d.showModal) { if (!d.open) d.showModal(); } else d.setAttribute('open', '');
     });
+    $('newsDlgClose').addEventListener('click', function () { var d = $('newsDlg'); if (d.close) d.close(); else d.removeAttribute('open'); });
     setAllLinks();
     var pf = $('wxPref'); if (pf) pf.addEventListener('change', function () { setTimeout(function () { setAllLinks(); cache = null; }, 50); });
     $('wxHourHere').addEventListener('click', function () {
