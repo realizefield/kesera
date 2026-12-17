@@ -632,15 +632,20 @@ button[aria-pressed="true"] { font-weight:700; }
     </div>
 
     <div class="card" id="uranaiCard">
-      <h2>🔮 今日の12星座運勢</h2>
+      <h2>🔮 12星座運勢（今日・明日・1週間）</h2>
       <p class="muted" style="margin:0">お誕生日（設定に入れてあれば自動）から、あなたの星座を選びます。</p>
       <div class="row" style="align-items:center"><label for="zSel" style="font-weight:700">星座</label><select id="zSel" style="min-height:48px;font:inherit;padding:4px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);flex:1"></select></div>
+      <div id="zCusp" class="notice" hidden></div>
+      <div class="row" role="tablist" aria-label="いつの運勢" id="zTabs"><button class="btn" type="button" role="tab" data-zm="today" aria-pressed="true">今日</button><button class="btn" type="button" role="tab" data-zm="tmr" aria-pressed="false">明日</button><button class="btn" type="button" role="tab" data-zm="week" aria-pressed="false">1週間</button></div>
+      <div id="zDay">
       <p class="fl-row" style="font-size:1.25rem;margin:4px 0"><span id="zSym" style="font-size:2rem" aria-hidden="true"></span> <b id="zName"></b>　<b id="zRank" style="font-size:1.5rem;color:var(--accent)"></b></p>
       <p class="fl-row"><b>🌟 全体</b>　<span id="zAll"></span></p>
       <p class="fl-row"><b>🌿 からだ</b>　<span id="zBody"></span></p>
       <p class="fl-row"><b>🤝 人づきあい</b>　<span id="zPeople"></span></p>
       <p class="fl-row"><b>🎨 ラッキーカラー</b>　<span id="zColor"></span></p>
       <p class="fl-row"><b>🍀 ラッキーアイテム</b>　<span id="zItem"></span></p>
+      </div>
+      <div id="zWeek" hidden></div>
       <details class="unit"><summary style="min-height:52px;display:flex;align-items:center;font-weight:800;cursor:pointer">12星座ぜんぶを見る</summary><div id="zAllList" style="display:flex;flex-direction:column;gap:6px;padding:8px 0"></div></details>
       <p class="muted">楽しむための、遊びの占いです。文章は、ケセラのオリジナルで、占い師の鑑定ではありません。体のこと、お金のことは、占いでは決めず、ふだんどおり、お医者さんなどにご相談ください。結果は、同じ日なら、同じ内容が出ます。</p>
     </div>
@@ -7316,15 +7321,49 @@ button[aria-pressed="true"] { font-weight:700; }
     if (saved !== null && saved >= 0 && saved < 12) init = Number(saved);
     else if (pr && pr.bm && pr.bd) init = signOf(Number(pr.bm), Number(pr.bd));
     sel.value = init;
+    var mode = 'today', WDN = ['日', '月', '火', '水', '木', '金', '土'], SC = { '大吉': 3, '中吉': 2, '吉': 1, '小吉': 0 };
+    function dayAt(n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+    function dl(x) { return (x.getMonth() + 1) + '月' + x.getDate() + '日（' + WDN[x.getDay()] + '）'; }
     function show() {
-      var i = Number(sel.value), f = fortune(i, d);
-      $('zSym').textContent = Z[i][1]; $('zName').textContent = Z[i][0] + '、今日は'; $('zRank').textContent = '【' + f.rank + '】';
-      $('zAll').textContent = f.all + '。'; $('zBody').textContent = f.body + '。'; $('zPeople').textContent = f.people + '。'; $('zColor').textContent = f.color; $('zItem').textContent = f.item;
+      var i = Number(sel.value);
+      $('zDay').hidden = mode === 'week'; $('zWeek').hidden = mode !== 'week';
+      document.querySelectorAll('#zTabs button').forEach(function (bt) { bt.setAttribute('aria-pressed', bt.dataset.zm === mode ? 'true' : 'false'); });
+      if (mode === 'week') {
+        var box = $('zWeek'); box.innerHTML = ''; var best = -1, bi = [], rows = [];
+        for (var n = 0; n < 7; n++) { var dd = dayAt(n), f = fortune(i, dd); rows.push([dd, f]); if (SC[f.rank] > best) { best = SC[f.rank]; bi = [n]; } else if (SC[f.rank] === best) bi.push(n); }
+        var h = document.createElement('p'); h.className = 'fl-row'; h.style.fontSize = '1.1rem'; h.innerHTML = '<b>' + Z[i][1] + ' ' + Z[i][0] + '、この1週間</b>';
+        box.appendChild(h);
+        var tip = document.createElement('p'); tip.className = 'fl-row'; tip.innerHTML = '<b>⭐ いちばん運のよい日</b>　' + bi.map(function (n) { return dl(dayAt(n)); }).join('、') + '（' + rows[bi[0]][1].rank + '）'; box.appendChild(tip);
+        rows.forEach(function (r, n) { var p = document.createElement('p'); p.style.cssText = 'margin:6px 0;padding:8px 10px;border-radius:10px;background:var(--bg)'; p.innerHTML = '<b>' + dl(r[0]) + (n === 0 ? '（今日）' : n === 1 ? '（明日）' : '') + '　【' + r[1].rank + '】</b><br>' + r[1].all + '。'; box.appendChild(p); });
+        return;
+      }
+      var dd2 = dayAt(mode === 'tmr' ? 1 : 0), f2 = fortune(i, dd2);
+      $('zSym').textContent = Z[i][1]; $('zName').textContent = Z[i][0] + '、' + (mode === 'tmr' ? '明日（' + dl(dd2) + '）は' : '今日は'); $('zRank').textContent = '【' + f2.rank + '】';
+      $('zAll').textContent = f2.all + '。'; $('zBody').textContent = f2.body + '。'; $('zPeople').textContent = f2.people + '。'; $('zColor').textContent = f2.color; $('zItem').textContent = f2.item;
+      var list = $('zAllList'); list.innerHTML = '';
+      Z.forEach(function (z, k) { var ff = fortune(k, dd2), r = document.createElement('p'); r.style.margin = '0'; r.textContent = z[1] + ' ' + z[0] + '　【' + ff.rank + '】　' + ff.all + '。'; list.appendChild(r); });
     }
+    document.querySelectorAll('#zTabs button').forEach(function (bt) { bt.addEventListener('click', function () { mode = bt.dataset.zm; show(); }); });
     sel.addEventListener('change', function () { save('kesera-sign', Number(sel.value)); show(); });
     show();
-    var list = $('zAllList');
-    Z.forEach(function (z, i) { var f = fortune(i, d), r = document.createElement('p'); r.style.margin = '0'; r.textContent = z[1] + ' ' + z[0] + '　【' + f.rank + '】　' + f.all + '。'; list.appendChild(r); });
+    /* 星座の境目の日（始まりの日と、その前日）にお生まれの方には、前後2つの星座を並べて案内 */
+    (function () {
+      if (!pr || !pr.bm || !pr.bd) return;
+      var bm = Number(pr.bm), bd = Number(pr.bd), pair = null;
+      for (var i = 0; i < 12; i++) {
+        var st = new Date(2001, Z[i][2] - 1, Z[i][3]), pv = new Date(st.getTime() - 86400000);
+        if ((bm === Z[i][2] && bd === Z[i][3]) || (bm === pv.getMonth() + 1 && bd === pv.getDate())) { pair = [(i + 11) % 12, i]; break; }
+      }
+      if (!pair) return;
+      var box = $('zCusp'); box.hidden = false;
+      box.innerHTML = '<b>お誕生日は、星座の境目の日です。</b><br>年によって、' + Z[pair[0]][0] + 'と' + Z[pair[1]][0] + 'の、どちらになるかが変わります。どちらも、見てみましょう。<div class="row" style="margin-top:8px"></div>';
+      var row = box.querySelector('.row');
+      pair.forEach(function (zi) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = Z[zi][1] + ' ' + Z[zi][0] + 'で見る';
+        b.addEventListener('click', function () { sel.value = zi; save('kesera-sign', zi); show(); });
+        row.appendChild(b);
+      });
+    })();
   })();
 
   /* ---------- 絵のメニューを、3つのポップに分ける ---------- */
