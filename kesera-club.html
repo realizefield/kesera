@@ -632,12 +632,17 @@ button[aria-pressed="true"] { font-weight:700; }
     </div>
 
     <div class="card" id="uranaiCard">
-      <h2>🔮 今日の明るい占い</h2>
-      <p class="fl-row" style="font-size:1.25rem"><b style="font-size:1.4rem">今日は【OK】</b>　よい一日です。</p>
-      <p class="fl-row"><b>✨ いいこと</b>　<span id="urGood"></span></p>
-      <p class="fl-row"><b>⚠ ちょっと注意</b>　<span id="urCau"></span></p>
-      <div class="notice"><b>🌱 これは、何のチャンスだろう？（魂トレーニング）</b><br><span id="urOpp"></span><br><span id="urTrain"></span></div>
-      <p class="muted">楽しむための、遊びの占いです。注意は「気づきの合図」。よいことも、気をつけることも、あなたを育てる、チャンスとして受け取ります。</p>
+      <h2>🔮 今日の12星座運勢</h2>
+      <p class="muted" style="margin:0">お誕生日（設定に入れてあれば自動）から、あなたの星座を選びます。</p>
+      <div class="row" style="align-items:center"><label for="zSel" style="font-weight:700">星座</label><select id="zSel" style="min-height:48px;font:inherit;padding:4px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);flex:1"></select></div>
+      <p class="fl-row" style="font-size:1.25rem;margin:4px 0"><span id="zSym" style="font-size:2rem" aria-hidden="true"></span> <b id="zName"></b>　<b id="zRank" style="font-size:1.5rem;color:var(--accent)"></b></p>
+      <p class="fl-row"><b>🌟 全体</b>　<span id="zAll"></span></p>
+      <p class="fl-row"><b>🌿 からだ</b>　<span id="zBody"></span></p>
+      <p class="fl-row"><b>🤝 人づきあい</b>　<span id="zPeople"></span></p>
+      <p class="fl-row"><b>🎨 ラッキーカラー</b>　<span id="zColor"></span></p>
+      <p class="fl-row"><b>🍀 ラッキーアイテム</b>　<span id="zItem"></span></p>
+      <details class="unit"><summary style="min-height:52px;display:flex;align-items:center;font-weight:800;cursor:pointer">12星座ぜんぶを見る</summary><div id="zAllList" style="display:flex;flex-direction:column;gap:6px;padding:8px 0"></div></details>
+      <p class="muted">楽しむための、遊びの占いです。文章は、ケセラのオリジナルで、占い師の鑑定ではありません。体のこと、お金のことは、占いでは決めず、ふだんどおり、お医者さんなどにご相談ください。結果は、同じ日なら、同じ内容が出ます。</p>
     </div>
 
     <div class="card" id="inspireCard">
@@ -7283,12 +7288,43 @@ button[aria-pressed="true"] { font-weight:700; }
     $('hanaDot').style.background = c[2]; $('hanaColor').textContent = c[0] + '（' + c[1] + '）'; $('hanaItem').textContent = it;
   })();
 
-  /* ---------- 今日の明るい占い ---------- */
+  /* ---------- 今日の12星座運勢 ---------- */
   (function () {
-    var G = ["人との出会いに、めぐまれる日", "うれしい連絡が、届きそうな日", "ひらめきが、さえる日", "体が軽く、よく動ける日", "笑顔が、まわりによく届く日", "小さな発見が、ある日", "身のまわりを整えると、気持ちが晴れる日", "ごはんが、おいしく感じる日", "行きたかった所と、ご縁がある日", "なつかしい人を、思い出す日", "学んだことが、身につく日", "感謝されやすい日"], C = [["つい、言いすぎてしまうかも", "人の話を、最後まで聞く力を、きたえるチャンス", "相手の話に、うなずきを3回ふやしてみましょう。"], ["あわてやすい日です", "ひと呼吸おく力を、きたえるチャンス", "動く前に、ゆっくり深呼吸を3回。"], ["忘れ物に、気をつけて", "段取りの力を、きたえるチャンス", "出かける前に、持ち物を指さして、声に出して確認。"], ["気が散りやすい日です", "集中する力を、きたえるチャンス", "ひとつのことを、10分だけ、ていねいに。"], ["疲れが出やすい日です", "上手に休む力を、きたえるチャンス", "10分だけ、目を閉じて、体をゆるめましょう。"], ["お誘いを、断りにくいかも", "自分の気持ちを、大切にする力を、きたえるチャンス", "「ありがとう。今日は、ゆっくりします」と言う練習を。"], ["お金を、使いすぎやすい日です", "「これで足りている」と知る力を、きたえるチャンス", "買う前に、ひと晩おいて、考えてみましょう。"], ["思うようにいかないことが、あるかも", "やわらかい心を、きたえるチャンス", "「まあ、いいか」を、声に出して言ってみましょう。"], ["人の言葉が、気になる日です", "受け流す力を、きたえるチャンス", "気になる言葉を、紙に書いて、折って、すてましょう。"], ["急がされる話が、出てくるかも", "落ち着いて見きわめる力を、きたえるチャンス", "急がされたら、いったん、待つ。だれかに、相談してから決めましょう。"], ["昔のことが、頭に浮かぶ日です", "感謝の気持ちを、育てるチャンス", "「ありがとう」を、3つ、思い浮かべてみましょう。"], ["うっかりが、出やすい日です", "メモの力を、きたえるチャンス", "ケセラの「うっかりメモ」に、一言、入れておきましょう。"]];
-    var d = new Date(), doy = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000), pr = loadProf(), bm = (pr && pr.bm) ? Number(pr.bm) : 0;
-    var g = G[(doy * 5 + bm + d.getFullYear()) % G.length], c = C[(doy * 7 + bm * 3) % C.length];
-    $('urGood').textContent = g; $('urCau').textContent = c[0]; $('urOpp').textContent = c[1] + '。'; $('urTrain').textContent = '練習：' + c[2];
+    var Z = [['おひつじ座', '♈', 3, 21], ['おうし座', '♉', 4, 20], ['ふたご座', '♊', 5, 21], ['かに座', '♋', 6, 22], ['しし座', '♌', 7, 23], ['おとめ座', '♍', 8, 23],
+             ['てんびん座', '♎', 9, 23], ['さそり座', '♏', 10, 24], ['いて座', '♐', 11, 23], ['やぎ座', '♑', 12, 22], ['みずがめ座', '♒', 1, 20], ['うお座', '♓', 2, 19]];
+    function signOf(m, d) {
+      var v = m * 100 + d;
+      if (v >= 1222 || v < 120) return 9; if (v < 219) return 10; if (v < 321) return 11; if (v < 420) return 0; if (v < 521) return 1; if (v < 622) return 2;
+      if (v < 723) return 3; if (v < 823) return 4; if (v < 923) return 5; if (v < 1024) return 6; if (v < 1123) return 7; return 8;
+    }
+    var ALL = ['人との会話が、はずむ日です。ひとこと、声をかけてみましょう', 'ゆっくり進むほど、うまくいく日です', '小さな発見が、ありそうです。いつもの道を、ひとつ変えてみましょう', 'やりかけのことが、すっと片づく日です',
+      'まわりの人の笑顔が、あなたの力になる日です', '気持ちが、穏やかに整う日です。深呼吸を、ひとつ', '思いがけない、うれしい知らせが届くかもしれません', '好きなことに、時間を使うと、よい日です', '昔なつかしいことを、思い出すと、元気が出る日です', '一歩ふみ出すと、景色が少し変わる日です'];
+    var SLOW = ['今日は、ゆっくり目の日です。予定をつめこまず、のんびり過ごしましょう', '急がず、ひとつずつ。あわてなければ、だいじょうぶな日です', 'ひと休みが、力になる日です。お茶を、一杯どうぞ'];
+    var BODY = ['水分を、こまめにとりましょう', '朝の日ざしを、少し浴びると、気持ちよく過ごせそうです', '肩と首を、ゆっくり回してみましょう', '無理せず、少し歩くと、気分が晴れます', 'いつもより、ゆっくり目に、食べましょう', '夜は、早めに休むと、あしたが楽になります', '深呼吸を、数回。体が、ほぐれます', '体を冷やさないよう、1枚多めに、はおりましょう'];
+    var PEOPLE = ['ありがとうを、ひとこと伝えると、よい日です', '聞き役になると、喜ばれる日です', '久しぶりの人に、ひとこと連絡してみましょう', 'おだやかな笑顔が、まわりを明るくします', 'おたがいさま、の気持ちで過ごしましょう', '家族や、ご近所の人と、お茶を飲むと、よいことがありそうです'];
+    var COLOR = ['あか', 'あお', 'みどり', 'きいろ', 'むらさき', 'ももいろ', 'しろ', 'だいだいいろ', 'きなりいろ', 'みずいろ', 'こげちゃいろ', 'ぎんいろ'];
+    var ITEM = ['お気に入りのハンカチ', 'あたたかい飲みもの', '手帳とえんぴつ', '季節の花', 'ふかふかの靴下', '好きな音楽', 'お気に入りのカップ', 'ひざかけ', 'のど飴', '手作りのおにぎり', '写真', 'ミニトマト'];
+    function hash(n) { n = (n ^ 61) ^ (n >>> 16); n = n + (n << 3); n = n ^ (n >>> 4); n = Math.imul(n, 0x27d4eb2d); n = n ^ (n >>> 15); return n >>> 0; }
+    function fortune(zi, d) {
+      var seed = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(), h = function (k) { return hash(seed * 31 + zi * 131 + k * 7919); };
+      var r = h(1) % 20, rank = r < 3 ? '大吉' : r < 10 ? '中吉' : r < 17 ? '吉' : '小吉';
+      var all = rank === '小吉' ? SLOW[h(2) % SLOW.length] : ALL[h(2) % ALL.length];
+      return { rank: rank, all: all, body: BODY[h(3) % BODY.length], people: PEOPLE[h(4) % PEOPLE.length], color: COLOR[h(5) % COLOR.length], item: ITEM[h(6) % ITEM.length] };
+    }
+    var d = new Date(), sel = $('zSel'), pr = loadProf(), saved = load('kesera-sign', null), init = 0;
+    Z.forEach(function (z, i) { var o = document.createElement('option'); o.value = i; o.textContent = z[1] + ' ' + z[0] + '（' + z[2] + '/' + z[3] + '〜）'; sel.appendChild(o); });
+    if (saved !== null && saved >= 0 && saved < 12) init = Number(saved);
+    else if (pr && pr.bm && pr.bd) init = signOf(Number(pr.bm), Number(pr.bd));
+    sel.value = init;
+    function show() {
+      var i = Number(sel.value), f = fortune(i, d);
+      $('zSym').textContent = Z[i][1]; $('zName').textContent = Z[i][0] + '、今日は'; $('zRank').textContent = '【' + f.rank + '】';
+      $('zAll').textContent = f.all + '。'; $('zBody').textContent = f.body + '。'; $('zPeople').textContent = f.people + '。'; $('zColor').textContent = f.color; $('zItem').textContent = f.item;
+    }
+    sel.addEventListener('change', function () { save('kesera-sign', Number(sel.value)); show(); });
+    show();
+    var list = $('zAllList');
+    Z.forEach(function (z, i) { var f = fortune(i, d), r = document.createElement('p'); r.style.margin = '0'; r.textContent = z[1] + ' ' + z[0] + '　【' + f.rank + '】　' + f.all + '。'; list.appendChild(r); });
   })();
 
   /* ---------- 絵のメニューを、3つのポップに分ける ---------- */
